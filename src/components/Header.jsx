@@ -16,9 +16,6 @@ function Header({ title, showBack = true }) {
           <span className="header-logo">IDBI</span>
           <span className="header-title">{title}</span>
         </div>
-        <button className="header-help" onClick={() => window.open('tel:18002094324')} aria-label="Call helpline">
-          📞
-        </button>
       </div>
     </header>
   )

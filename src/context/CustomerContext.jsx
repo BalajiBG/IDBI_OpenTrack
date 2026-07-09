@@ -62,9 +62,9 @@ export function CustomerProvider({ children }) {
       ? Math.min(180, Math.ceil((new Date(customer.fdDetails[0].maturityDate) - new Date()) / (1000 * 60 * 60 * 24)))
       : 90,
     
-    // Max borrowing capacity across all FDs
-    totalBorrowCapacity: Math.floor(customer.totalFDAmount * 0.7),
-    currentBorrowUtilization: Math.round((customer.totalBorrowed / (customer.totalFDAmount * 0.7)) * 100),
+    // Max borrowing capacity based on pledged FD (primary FD)
+    totalBorrowCapacity: Math.floor(customer.fdDetails[0].amount * 0.7),
+    currentBorrowUtilization: Math.round((customer.totalBorrowed / (customer.fdDetails[0].amount * 0.7)) * 100),
     
     // Risk level for personalized messaging
     riskProfile: customer.cibilScore >= 750 ? 'Excellent' : customer.cibilScore >= 700 ? 'Good' : 'Fair',

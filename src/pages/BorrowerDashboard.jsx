@@ -161,7 +161,7 @@ function BorrowerDashboard() {
             {insights.currentBorrowUtilization < 30 
               ? `💡 Low utilization. With CIBIL ${customer.cibilScore}, you get instant approval up to ₹${(insights.totalBorrowCapacity - customer.totalBorrowed).toLocaleString('en-IN')}.`
               : insights.currentBorrowUtilization < 70
-              ? `💡 Moderate utilization. Consider repaying existing ₹${customer.totalBorrowed.toLocaleString('en-IN')} before borrowing more for better rates.`
+              ? `💡 Moderate utilization. Consider repaying your active loans (₹${customer.totalBorrowed.toLocaleString('en-IN')} outstanding) to free up more capacity.`
               : `⚠️ High utilization. Clear existing loans first to maintain your excellent repayment score (${customer.repaymentScore}%).`
             }
           </div>
