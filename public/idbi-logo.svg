@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- White outer circle -->
+  <circle cx="100" cy="100" r="98" fill="white"/>
+  <!-- Orange inner circle -->
+  <circle cx="100" cy="100" r="78" fill="#F58220"/>
+  <!-- Top dot -->
+  <circle cx="100" cy="45" r="8" fill="white"/>
+  <!-- Center vertical bar -->
+  <rect x="95" y="58" width="10" height="82" rx="5" fill="white"/>
+  <!-- Left swoosh - upper part curving outward -->
+  <path d="M58 72 C62 42, 82 32, 100 35" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
+  <!-- Right swoosh - upper part curving outward -->
+  <path d="M142 72 C138 42, 118 32, 100 35" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
+  <!-- Left swoosh - lower curve inward -->
+  <path d="M58 72 C50 105, 68 140, 100 152" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
+  <!-- Right swoosh - lower curve inward -->
+  <path d="M142 72 C150 105, 132 140, 100 152" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
+</svg>

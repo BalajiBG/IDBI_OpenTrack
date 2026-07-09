@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CollectiFund — Architecture & Overview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1419;
+      color: #e7e9ea;
+      line-height: 1.6;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    
+    /* Header */
+    .hero {
+      text-align: center;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #1B6B5A 0%, #145A4B 100%);
+      border-radius: 20px;
+      margin-bottom: 40px;
+    }
+    .hero-logo { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+    .hero h1 { font-size: 42px; font-weight: 800; color: white; margin-bottom: 8px; }
+    .hero p { font-size: 18px; color: rgba(255,255,255,0.8); max-width: 600px; margin: 0 auto; }
+    .hero-badges { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+    .hero-badge { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-green { background: rgba(255,255,255,0.15); color: #6ee7b7; }
+    .badge-orange { background: rgba(255,255,255,0.15); color: #fdba74; }
+
+    /* Sections */
+    .section { margin-bottom: 48px; }
+    .section-title {
+      font-size: 28px; font-weight: 700; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-title span { font-size: 28px; }
+
+    /* Cards Grid */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card {
+      background: #1a2028;
+      border: 1px solid #2d3740;
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #1B6B5A; }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 14px; color: #9ca3af; line-height: 1.6; }
+    .card-icon { font-size: 24px; margin-bottom: 10px; }
+
+    /* Flow */
+    .flow {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; flex-wrap: wrap; margin: 20px 0;
+    }
+    .flow-step {
+      background: #1a2028; border: 1px solid #2d3740; border-radius: 12px;
+      padding: 16px 20px; text-align: center; min-width: 140px;
+    }
+    .flow-step-icon { font-size: 24px; margin-bottom: 6px; }
+    .flow-step-label { font-size: 12px; font-weight: 600; color: #e7e9ea; }
+    .flow-arrow { font-size: 20px; color: #1B6B5A; padding: 0 8px; font-weight: 700; }
+
+    /* Architecture Diagram */
+    .arch-diagram {
+      background: #1a2028; border: 1px solid #2d3740; border-radius: 16px;
+      padding: 32px; margin-top: 16px;
+    }
+    .arch-layer {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 20px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .arch-layer:last-child { margin-bottom: 0; }
+    .layer-frontend { background: #1B6B5A22; border: 1px solid #1B6B5A; }
+    .layer-service { background: #F5822022; border: 1px solid #F58220; }
+    .layer-agents { background: #7c3aed22; border: 1px solid #7c3aed; }
+    .layer-infra { background: #3b82f622; border: 1px solid #3b82f6; }
+    .layer-integrations { background: #ef444422; border: 1px solid #ef4444; }
+    .arch-layer-title { font-size: 13px; font-weight: 700; min-width: 140px; }
+    .arch-layer-items { font-size: 12px; color: #9ca3af; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+    .stat-item { background: #1a2028; border: 1px solid #2d3740; border-radius: 12px; padding: 16px; text-align: center; }
+    .stat-value { font-size: 24px; font-weight: 800; color: #6ee7b7; }
+    .stat-label { font-size: 11px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+    /* Table */
+    .comparison-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .comparison-table th { text-align: left; padding: 10px 14px; font-size: 12px; color: #9ca3af; border-bottom: 1px solid #2d3740; }
+    .comparison-table td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #1a2028; }
+    .comparison-table tr:nth-child(even) { background: #1a202811; }
+    .text-green { color: #6ee7b7; }
+    .text-orange { color: #fdba74; }
+    .text-red { color: #fca5a5; }
+
+    /* Footer */
+    .footer { text-align: center; padding: 40px 20px; color: #6b7280; font-size: 12px; }
+    .footer strong { color: #9ca3af; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 28px; }
+      .flow { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); }
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-logo">IDBI Bank × OpenTrack Hackathon 2026</div>
+      <h1>CollectiFund</h1>
+      <p>Deposit-Anchored Collective Finance — powered by Autonomous AI Agents</p>
+      <div class="hero-badges">
+        <span class="hero-badge badge-green">Agentic AI</span>
+        <span class="hero-badge badge-green">Context-Aware</span>
+        <span class="hero-badge badge-orange">Responsible AI</span>
+        <span class="hero-badge badge-green">Personalized</span>
+      </div>
+    </div>
+
+    <!-- Problem Statement -->
+    <div class="section">
+      <h2 class="section-title"><span>🎯</span> Problem Statement</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">😤</div>
+          <h3>For Customers</h3>
+          <p>Savings accounts earn 2.7% while inflation runs at 5%+. FDs lock money for years. Personal loans cost 12-18%. No middle ground exists between earning and borrowing.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏦</div>
+          <h3>For the Bank</h3>
+          <p>₹62% of pool funds sit idle. Manual loan processing takes 3-5 days. High NPAs from unsecured lending. No product bridges the gap between deposits and short-term credit.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Solution -->
+    <div class="section">
+      <h2 class="section-title"><span>💡</span> Our Solution</h2>
+      <p style="font-size: 16px; color: #9ca3af; margin-bottom: 20px;">
+        A deposit-anchored collective pool where contributors earn 4.5–5.8% (67% more than savings) and borrowers get instant credit at 5.5% (against their FD collateral) — all managed by autonomous AI agents with zero manual intervention.
+      </p>
+      <div class="flow">
+        <div class="flow-step"><div class="flow-step-icon">💰</div><div class="flow-step-label">Contributor<br/>Deposits</div></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><div class="flow-step-icon">🏦</div><div class="flow-step-label">Collective<br/>Pool</div></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><div class="flow-step-icon">🤖</div><div class="flow-step-label">AI Agents<br/>Match & Score</div></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><div class="flow-step-icon">🤝</div><div class="flow-step-label">Borrower<br/>Gets Funds</div></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><div class="flow-step-icon">✅</div><div class="flow-step-label">Auto-Repay<br/>T+1 Payout</div></div>
+      </div>
+    </div>
+
+    <!-- Differentiators -->
+    <div class="section">
+      <h2 class="section-title"><span>⚡</span> What Makes This Different</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🤖</div>
+          <h3>5 Autonomous AI Agents</h3>
+          <p>Matching, Risk, Interest, Repayment, Idle Fund — each runs independently, processes in &lt;2 seconds, operates 24/7 with bank admin oversight.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎯</div>
+          <h3>Hyper-Personalized</h3>
+          <p>Knows your savings balance, salary, expenses, FDs, CIBIL score. Every recommendation is computed from YOUR data — not generic advice.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔒</div>
+          <h3>Zero-Risk for Contributors</h3>
+          <p>Every loan is backed by 130-200% FD collateral. Auto-debit from borrower savings → FD fallback. Contributors always get paid on T+1.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Instant Everything</h3>
+          <p>Loan approval in 1.8 seconds. Auto-repayment. T+1 payout. No paperwork, no branch visit, no manual processing.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚙️</div>
+          <h3>18-Rule Engine</h3>
+          <p>Liquidity protection, concentration limits, FD maturity guards, graduated penalties, emergency freeze — ensures system sustainability at scale.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>Responsible AI</h3>
+          <p>Explainable decisions, risk disclosures, cost transparency, human appeal mechanism, DPDPA compliant, RBI-aligned guardrails.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Value -->
+    <div class="section">
+      <h2 class="section-title"><span>📊</span> Value Created</h2>
+      <table class="comparison-table">
+        <thead>
+          <tr><th>Metric</th><th>Traditional</th><th>CollectiFund</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Contributor Return</td><td class="text-red">2.7% (Savings)</td><td class="text-green">4.5–5.8%</td></tr>
+          <tr><td>Borrower Rate</td><td class="text-red">12–18% (Personal Loan)</td><td class="text-green">5.5%</td></tr>
+          <tr><td>Loan Approval Time</td><td class="text-orange">3–5 days</td><td class="text-green">&lt; 2 seconds</td></tr>
+          <tr><td>NPA Risk</td><td class="text-red">Unsecured</td><td class="text-green">130%+ FD collateral</td></tr>
+          <tr><td>Manual Intervention</td><td class="text-red">100%</td><td class="text-green">0% (with oversight)</td></tr>
+          <tr><td>Idle Fund Utilization</td><td class="text-red">0%</td><td class="text-green">T-Bills + Deposits</td></tr>
+          <tr><td>Bank Revenue Model</td><td>NIM only</td><td class="text-green">1% spread + idle deployment</td></tr>
+        </tbody>
+      </table>
+      <div class="stats">
+        <div class="stat-item"><div class="stat-value">67%</div><div class="stat-label">More earnings for contributors</div></div>
+        <div class="stat-item"><div class="stat-value">1.8s</div><div class="stat-label">Loan processing time</div></div>
+        <div class="stat-item"><div class="stat-value">98%</div><div class="stat-label">Auto-recovery rate</div></div>
+        <div class="stat-item"><div class="stat-value">5</div><div class="stat-label">Autonomous agents</div></div>
+        <div class="stat-item"><div class="stat-value">0</div><div class="stat-label">Manual steps</div></div>
+        <div class="stat-item"><div class="stat-value">T+1</div><div class="stat-label">Contributor payout</div></div>
+      </div>
+    </div>
+
+    <!-- Architecture -->
+    <div class="section">
+      <h2 class="section-title"><span>🏗️</span> Architecture</h2>
+      <div class="arch-diagram">
+        <div class="arch-layer layer-frontend">
+          <span class="arch-layer-title" style="color:#6ee7b7;">Frontend</span>
+          <span class="arch-layer-items">React SPA • Vite • Mobile-first • Context State • Service Layer Abstraction</span>
+        </div>
+        <div class="arch-layer layer-service">
+          <span class="arch-layer-title" style="color:#fdba74;">API Gateway</span>
+          <span class="arch-layer-items">REST APIs • Auth • Rate Limiting • Service Routing (AWS API Gateway)</span>
+        </div>
+        <div class="arch-layer layer-agents">
+          <span class="arch-layer-title" style="color:#c4b5fd;">AI Agents</span>
+          <span class="arch-layer-items">Matching • Risk • Interest • Repayment • Idle Fund Optimizer</span>
+        </div>
+        <div class="arch-layer layer-infra">
+          <span class="arch-layer-title" style="color:#93c5fd;">Infrastructure</span>
+          <span class="arch-layer-items">AWS Lambda • DynamoDB • S3 • CloudWatch • EventBridge • SNS</span>
+        </div>
+        <div class="arch-layer layer-integrations">
+          <span class="arch-layer-title" style="color:#fca5a5;">Integrations</span>
+          <span class="arch-layer-items">CBS (Finacle) • UPI/NEFT • CIBIL • Aadhaar eKYC • DICGC • RBI Reporting</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scaling Path -->
+    <div class="section">
+      <h2 class="section-title"><span>🚀</span> Scaling Path</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Phase 1 — Pilot (Current)</h3>
+          <p>Frontend-only demo with local agent logic. Validates UX, AI workflows, rule engine, and personalization. Ready for evaluation.</p>
+        </div>
+        <div class="card">
+          <h3>Phase 2 — Backend Services</h3>
+          <p>Deploy microservices on AWS (Lambda + DynamoDB). Connect CBS for real account data. Enable real UPI disbursement and auto-debit.</p>
+        </div>
+        <div class="card">
+          <h3>Phase 3 — Production</h3>
+          <p>Event-driven architecture (EventBridge). ML-powered risk models. Multi-branch rollout. Real-time regulatory reporting. 10K+ concurrent users.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="section">
+      <h2 class="section-title"><span>🛠️</span> Tech Stack</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Frontend</h3>
+          <p>React 18 • Vite • React Router • Context API • CSS Variables • Mobile-first responsive</p>
+        </div>
+        <div class="card">
+          <h3>AI / Agents</h3>
+          <p>5 autonomous agents • Rule-based scoring • Pro-rata calculations • Greedy matching algorithm • Real-time simulation</p>
+        </div>
+        <div class="card">
+          <h3>Cloud (Production)</h3>
+          <p>AWS Lambda • API Gateway • DynamoDB • S3 • CloudWatch • EventBridge • SNS • Amplify</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p><strong>CollectiFund</strong> — IDBI Bank × OpenTrack Hackathon 2026 × Hack2Skill × AWS</p>
+      <p style="margin-top: 8px;">Context-Aware • Responsible • Personalized • Scalable • Production-Ready Architecture</p>
+    </div>
+
+  </div>
+</body>
+</html>

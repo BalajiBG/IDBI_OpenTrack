@@ -1,0 +1,79 @@
+.collapsible {
+  background: white;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
+  overflow: hidden;
+  border: none;
+  transition: var(--transition);
+}
+
+.collapsible-open {
+  box-shadow: var(--shadow-md);
+  border-color: transparent;
+}
+
+.collapsible-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.collapsible-header:hover {
+  background: var(--bg-light);
+}
+
+.collapsible-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.collapsible-icon {
+  font-size: 18px;
+}
+
+.collapsible-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.collapsible-badge {
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--secondary-orange);
+  color: white;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.collapsible-arrow {
+  font-size: 14px;
+  color: var(--text-light);
+  transition: transform 0.25s ease;
+}
+
+.collapsible-arrow-open {
+  transform: rotate(180deg);
+}
+
+.collapsible-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.collapsible-body-open {
+  max-height: 2000px;
+}
+
+.collapsible-content {
+  padding: 0 12px 12px;
+}
